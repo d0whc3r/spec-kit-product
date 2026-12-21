@@ -2,11 +2,17 @@
 // `marked` is bundled from npm (see web/package.json). Parsing is forced
 // synchronous (`async: false`) so the rendered HTML is available immediately.
 import { marked } from "marked";
+import DOMPurify from "dompurify";
 
 const GH_BLOB = "https://github.com/d0whc3r/spec-kit-product/blob/main/";
 
+// Sanitize at the single render chokepoint so every innerHTML sink (excerpts
+// and the full-file modal) is covered. Inputs are first-party today; this is
+// defense in depth so the renderer stays safe if it is ever fed untrusted
+// markdown. DOMPurify keeps the `class` attribute, so `code.language-mermaid`
+// survives for renderMermaidIn() below.
 const render = (text: string): string =>
-  marked.parse(text, { async: false, gfm: true, breaks: false });
+  DOMPurify.sanitize(marked.parse(text, { async: false, gfm: true, breaks: false }));
 
 // Pull in the mermaid pan/zoom chunk only when a rendered document actually
 // contains a diagram, so a plain visit never downloads it.
