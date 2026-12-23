@@ -29,5 +29,10 @@ jobs:
       - name: Check
         run: pnpm run check
 
+      # Build and re-validate the release zip, so a packaging break fails here
+      # and not in the release run after merge.
+      - name: Build release zip
+        run: pnpm run build
+
       - name: Build site
         run: pnpm web:build
